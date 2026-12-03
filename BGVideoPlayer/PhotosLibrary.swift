@@ -112,17 +112,12 @@ final class PhotosLibrary: NSObject, ObservableObject {
         isLoading = false
     }
 
-    /// 制限付きライブラリの選択ピッカーを表示する（iOS 15+）。
+    /// 制限付きライブラリで選択する写真を変更する。
+    /// `presentLimitedLibraryPicker` は iOS 26 SDK で削除されたため、設定アプリの
+    /// 「写真」→「選択した写真を編集」へ案内する。選択が変われば変更オブザーバ経由で再取得される。
     func presentLimitedLibraryPicker() {
         guard isLimited else { return }
-        guard let scene = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene }).first,
-              let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else { return }
-        var top = root
-        while let presented = top.presentedViewController { top = presented }
-        PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: top) { [weak self] _ in
-            Task { @MainActor in self?.fetchVideos() }
-        }
+        openSettings()
     }
 
     /// 設定アプリを開く。
