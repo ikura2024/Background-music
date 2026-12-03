@@ -1,0 +1,58 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build app (no signing)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project BGVideoPlayer.xcodeproj \
+            -scheme BGVideoPlayer \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -configuration Release \
+            -derivedDataPath "$GITHUB_WORKSPACE/build/DD" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tail -n 100
+
+      - name: Package unsigned IPA
+        run: |
+          APP=$(find build/DD/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          echo "App bundle: $APP"
+          test -n "$APP"
+          rm -rf Payload BGVideoPlayer-unsigned.ipa
+          mkdir -p Payload
+          cp -r "$APP" Payload/
+          zip -qry BGVideoPlayer-unsigned.ipa Payload
+          ls -lh BGVideoPlayer-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BGVideoPlayer-IPA
+          path: BGVideoPlayer-unsigned.ipa
+
+      - name: Attach IPA to a release (easy download from iPhone)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view build >/dev/null 2>&1; then
+            gh release upload build BGVideoPlayer-unsigned.ipa --clobber
+          else
+            gh release create build BGVideoPlayer-unsigned.ipa \
+              --title "BG Video unsigned IPA" \
+              --notes "Unsigned IPA for SideStore / AltStore sideloading. SideStore/AltStore re-signs it with your Apple ID."
+          fi
