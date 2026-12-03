@@ -26,7 +26,16 @@ jobs:
             -destination 'generic/platform=iOS' \
             -configuration Release \
             -derivedDataPath "$GITHUB_WORKSPACE/build/DD" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tail -n 100
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee "$GITHUB_WORKSPACE/build-log.txt" | tail -n 100
+
+      - name: Upload build log on failure (public, so Muse can read it)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "buildlog-${{ github.run_number }}" "$GITHUB_WORKSPACE/build-log.txt" \
+            --title "Build log ${{ github.run_number }}" \
+            --notes "xcodebuild log for failed run ${{ github.run_number }}"
 
       - name: Package unsigned IPA
         run: |
