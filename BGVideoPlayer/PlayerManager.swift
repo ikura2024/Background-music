@@ -16,6 +16,10 @@ final class PlayerManager: ObservableObject {
     @Published private(set) var duration: TimeInterval = 0
     @Published var isRepeatOne = false
     @Published var isShuffle = false
+    /// アプリ内音量（0.0〜1.0）。システム音量に掛け合わされる。
+    @Published var volume: Float = 0.5 {
+        didSet { player.volume = volume }
+    }
     @Published private(set) var isLoadingAsset = false
 
     /// 再生キュー（ライブラリの並び順そのまま）。
@@ -32,6 +36,7 @@ final class PlayerManager: ObservableObject {
 
     init() {
         player.actionAtItemEnd = .none
+        player.volume = 0.5
         // バックグラウンドでも音声が止まらないよう、最初からカテゴリを用意する。
         configureAudioSession()
         configureRemoteCommands()

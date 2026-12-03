@@ -192,6 +192,20 @@ struct PlayerScreen: View {
                 }
                 .padding(.horizontal)
 
+                // 音量スライダー（アプリ内音量、システム音量に掛け合わされる）
+                HStack(spacing: 8) {
+                    Image(systemName: "speaker.fill")
+                    Slider(value: Binding(
+                        get: { Double(player.volume) },
+                        set: { player.volume = Float($0) }
+                    ), in: 0...1)
+                    Image(systemName: "speaker.wave.3.fill")
+                }
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.8))
+                .tint(.white)
+                .padding(.horizontal)
+
                 // 送り／戻し・再生コントロール
                 HStack(spacing: 28) {
                     Button { player.playPrevious() } label: {
