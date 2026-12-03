@@ -205,7 +205,7 @@ final class PlayerManager: ObservableObject {
     }
 
     private func addTimeObserver() {
-        let interval = CMTime(seconds: 0.5, preferredTimescale: CMTimeScale(NSEC_PER_SEC))
+        let interval = CMTime(value: 1, timescale: 2)
         timeObserver = player.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
             Task { @MainActor in
                 guard let self else { return }
@@ -333,13 +333,13 @@ final class PlayerManager: ObservableObject {
             return .success
         }
         center.skipForwardCommand.isEnabled = true
-        center.skipForwardCommand.preferredIntervals = [15]
+        center.skipForwardCommand.preferredIntervals = [NSNumber(value: 15)]
         center.skipForwardCommand.addTarget { [weak self] _ in
             Task { @MainActor in self?.skip(by: 15) }
             return .success
         }
         center.skipBackwardCommand.isEnabled = true
-        center.skipBackwardCommand.preferredIntervals = [15]
+        center.skipBackwardCommand.preferredIntervals = [NSNumber(value: 15)]
         center.skipBackwardCommand.addTarget { [weak self] _ in
             Task { @MainActor in self?.skip(by: -15) }
             return .success
